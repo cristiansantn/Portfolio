@@ -1,0 +1,1112 @@
+/* =========================================================
+   Portfólio — Cristian Sant'ana
+   Folha única. Sem framework, sem build, sem chamada externa.
+
+   O sistema visual segue a referência de portfólio da Rhyzza Mae
+   Villaseñor: fundo branco, tipografia em dois pesos, muito espaço
+   negativo, e toda a cor vindo das imagens — nunca da moldura.
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. FONTES
+   Servidas do próprio projeto (pasta /fonts). Nenhuma requisição
+   sai daqui: o Google Fonts veria o IP de todo mundo que abrisse
+   o site, e não há motivo pra isso.
+   `font-display: swap` = o texto aparece na fonte do sistema
+   enquanto a Switzer carrega, em vez de ficar invisível.
+   --------------------------------------------------------- */
+@font-face {
+  font-family: 'Switzer';
+  src: url('fonts/switzer-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('fonts/switzer-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('fonts/switzer-900.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+/* ---------------------------------------------------------
+   2. RESET
+   O mínimo necessário. `box-sizing: border-box` faz padding e
+   borda contarem *dentro* da largura declarada — sem isso, todo
+   cálculo de grid vira briga.
+   --------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+img {
+  display: block;      /* remove o espaço fantasma abaixo da imagem */
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+
+/* ---------------------------------------------------------
+   3. TOKENS
+   Todo valor que se repete mora aqui. Trocar a paleta ou o ritmo
+   do site inteiro é mexer nestas linhas, não em cinquenta lugares.
+   --------------------------------------------------------- */
+:root {
+  /* Paleta — três valores no site inteiro, como na referência.
+     Não existe cor de acento: a cor vem dos prints. */
+  --preto:  #000000;
+  --cinza:  #6E6E6E;   /* corpo secundário e legendas */
+  --branco: #FFFFFF;
+  --linha:  #E4E4E4;   /* divisórias finas entre seções */
+
+  /* Respiro lateral. clamp() = mínimo no celular, cresce com a
+     tela, trava no máximo. Uma variável, todas as telas. */
+  --margem: clamp(1.5rem, 5.5vw, 5.5rem);
+
+  /* Ritmo vertical entre seções */
+  --respiro: clamp(5rem, 12vh, 10rem);
+
+  --largura-max: 1760px;
+}
+
+
+/* ---------------------------------------------------------
+   4. BASE
+   --------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  /* Reserva o espaço da barra de rolagem sempre. Sem isso, travar a
+     rolagem ao abrir a ampliação faria a página inteira pular alguns
+     pixels pro lado. */
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: 'Switzer', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 0.9375rem;          /* 15px — corpo pequeno, como na referência */
+  line-height: 1.6;
+  color: var(--preto);
+  background: var(--branco);
+  max-width: var(--largura-max);
+  margin-inline: auto;
+  -webkit-font-smoothing: antialiased;
+
+  /* Em páginas curtas (escrita, post curto) o rodapé pararia no meio da
+     tela com um vazio embaixo. Com o body em coluna flex e o rodapé
+     recebendo `margin-top: auto`, ele é empurrado pro fim da janela —
+     e continua no fluxo normal em páginas longas. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+/* Foco visível pra quem navega por teclado. Nunca remover sem
+   colocar outra coisa no lugar. */
+:focus-visible {
+  outline: 2px solid var(--preto);
+  outline-offset: 3px;
+}
+
+/* Link "pular para o conteúdo": invisível até receber foco */
+.pular {
+  position: absolute;
+  left: -9999px;
+}
+.pular:focus {
+  left: var(--margem);
+  top: 0.5rem;
+  z-index: 10;
+  background: var(--preto);
+  color: var(--branco);
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+}
+
+
+/* ---------------------------------------------------------
+   5. TIPOGRAFIA
+   Dois pesos e nada mais: 900 (Black) pra display, 400 pra corpo,
+   700 só pra ênfase dentro do parágrafo. A hierarquia vem do
+   tamanho e do espaço, não de mais pesos ou mais cores.
+   --------------------------------------------------------- */
+
+/* Títulos gigantes. Nesse tamanho a entrelinha padrão vira um
+   buraco: por isso 0.9 e tracking negativo — letra grande precisa
+   de menos espaço entre si pra parecer certa. */
+.display {
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-wrap: balance;            /* evita a última linha órfã */
+}
+
+.rotulo {
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+  display: inline-block;
+  border-bottom: 1.5px solid var(--preto);
+  padding-bottom: 0.15rem;
+  margin-bottom: 1.75rem;
+}
+
+.legenda {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--cinza);
+  margin-top: 0.75rem;
+}
+
+.texto p + p {
+  margin-top: 1.1em;
+}
+
+.texto strong {
+  font-weight: 700;
+}
+
+/* Largura de leitura confortável. Linha longa demais faz o olho
+   perder o começo da linha seguinte. */
+.texto {
+  max-width: 46ch;
+}
+
+
+/* ---------------------------------------------------------
+   6. NAVEGAÇÃO
+   Estática, no topo. A referência é um PDF e não tem menu nenhum;
+   um site precisa de um. Fixo ficaria ilegível por cima dos prints
+   coloridos, então ele rola junto com a página.
+   --------------------------------------------------------- */
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1.75rem var(--margem);
+  font-size: 0.8125rem;
+}
+
+.nav__marca {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav__links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav__links a {
+  text-decoration: none;
+  color: var(--cinza);
+  transition: color 0.15s ease;
+}
+
+.nav__links a:hover,
+.nav__links a[aria-current="page"] {
+  color: var(--preto);
+}
+
+
+/* ---------------------------------------------------------
+   7. CAPA
+   A prancha de abertura da referência: o título ocupa quase a
+   largura toda, e nome e ano se encaixam embaixo alinhados às
+   bordas do próprio título. Como o rodapé é filho de um bloco
+   `inline-block`, ele herda exatamente a largura do título — o
+   alinhamento acontece sozinho, sem número mágico.
+   --------------------------------------------------------- */
+/* Tela cheia, descontando a altura da nav que fica acima: assim a capa
+   ocupa exatamente a primeira tela, sem sobrar nem faltar. Sem padding
+   vertical, porque a centralização já dá o respiro. */
+.capa {
+  min-height: calc(100svh - 4.9rem);
+  display: grid;
+  place-items: center;
+  padding: 0 var(--margem);
+}
+
+.capa__bloco {
+  display: inline-block;
+}
+
+.capa__titulo {
+  font-size: clamp(3.25rem, 14vw, 12rem);
+  line-height: 0.85;
+  letter-spacing: -0.045em;
+}
+
+.capa__rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2rem;
+  margin-top: -0.15em;           /* sobe o rodapé pra encostar no título */
+}
+
+.capa__nome {
+  font-size: clamp(0.9rem, 1.6vw, 1.3rem);
+}
+
+.capa__ano {
+  font-weight: 900;
+  font-size: clamp(1.1rem, 2.6vw, 2.2rem);
+  letter-spacing: -0.03em;
+}
+
+
+/* ---------------------------------------------------------
+   8. SOBRE
+   Duas colunas: à esquerda quem eu sou, à direita a linha do
+   tempo. Cada coluna tem seu próprio empilhamento interno.
+   --------------------------------------------------------- */
+/* Cada seção é uma prancha de tela cheia, como no deck da referência.
+   `align-content: center` centra o conteúdo quando ele é mais baixo que
+   a tela; quando é mais alto, a seção simplesmente cresce. */
+.sobre {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--respiro) var(--margem);
+  padding: var(--respiro) var(--margem);
+  min-height: 100svh;
+  align-content: center;
+}
+
+.sobre__manifesto {
+  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+  max-width: 20ch;
+}
+
+/* Segundo manifesto, no pé da coluna direita — na referência ele
+   é o contrapeso do primeiro, alinhado à direita. */
+.sobre__manifesto--fim {
+  margin-top: auto;
+  text-align: right;
+  max-width: none;
+  justify-self: end;
+}
+
+/* Espaçamento interno menor que o --respiro das seções: com quatro
+   blocos empilhados na coluna direita, o respiro de seção abriria
+   buracos que separariam demais o que é um bloco só de informação. */
+.sobre__esquerda,
+.sobre__direita {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.75rem, 6vh, 4.5rem);
+}
+
+/* Retrato + bio, lado a lado dentro da coluna esquerda.
+
+   O gap NÃO usa --margem: aquilo é a margem da página, e aqui ela comia
+   88px dos ~500px disponíveis, espremendo o retrato a 207px. Vão interno
+   pede medida própria, bem menor. */
+.sobre__bio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: clamp(1.25rem, 2.2vw, 2.25rem);
+  /* stretch, não start: é o que permite o retrato acompanhar a altura do
+     texto ao lado. Ver a nota em .sobre__retrato. */
+  align-items: stretch;
+}
+
+/* `aspect-ratio` fixo em 3:4 com `object-fit: cover` faz qualquer foto
+   virar retrato em pé, na proporção da referência, sem depender de como
+   o arquivo foi exportado. Trocar a foto por uma quadrada, deitada ou
+   mais alta continua funcionando: o recorte é feito aqui. */
+.sobre__retrato,
+.fecho__retrato {
+  filter: grayscale(1);          /* a referência usa retrato P&B */
+  width: 100%;
+  object-fit: cover;
+}
+
+.fecho__retrato {
+  aspect-ratio: 3 / 4;
+}
+
+/* O retrato acompanha a altura EXATA do texto ao lado, em qualquer
+   largura de tela.
+
+   Fixar a proporção aqui não resolvia: ao estreitar a janela a foto
+   encolhe, mas o texto reflui em MAIS linhas. Os dois andam em direções
+   opostas, então nenhuma contagem de palavras acerta as duas pontas.
+   Deixando a altura ser a da linha do grid, o alinhamento passa a ser
+   estrutural. `object-fit: cover` recorta o excedente, nunca deforma. */
+.sobre__retrato {
+  height: 100%;
+}
+
+.contato__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.contato__lista a {
+  text-decoration: none;
+  border-bottom: 1px solid var(--linha);
+  padding-bottom: 0.15rem;
+  width: fit-content;
+  transition: border-color 0.15s ease;
+}
+
+.contato__lista a:hover {
+  border-color: var(--preto);
+}
+
+
+/* Linha do tempo (formação e experiência) */
+.linha-tempo {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.linha-tempo__item {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 1rem;
+}
+
+.linha-tempo__data {
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--cinza);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  padding-top: 0.2em;
+}
+
+.linha-tempo__cargo {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.linha-tempo__org {
+  line-height: 1.35;
+}
+
+.linha-tempo__tipo {
+  font-size: 0.75rem;
+  color: var(--cinza);
+  line-height: 1.4;
+}
+
+
+/* ---------------------------------------------------------
+   9. PROJETOS
+   Aqui mora a tradução principal: a referência é um deck em
+   paisagem, com texto de um lado e imagem sangrando do outro.
+   Numa página que rola vertical isso vira uma coluna *parada*
+   (sticky) enquanto a outra rola — o texto acompanha os prints
+   do projeto inteiro, que é o mesmo efeito de ler uma prancha.
+
+   `align-items: start` é obrigatório: sem isso o item de grid
+   estica até a altura da linha e o sticky não tem folga pra
+   grudar em lugar nenhum.
+   --------------------------------------------------------- */
+.projeto {
+  display: grid;
+  /* Levemente desequilibrado a favor da imagem: print de tela precisa
+     de mais largura que cartaz pra continuar legível. */
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  border-top: 1px solid var(--linha);
+}
+
+.projeto__texto {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;   /* número no topo, texto no pé */
+  gap: var(--respiro);
+  padding: var(--respiro) var(--margem);
+}
+
+/* O número gigante com ponto final — a assinatura da referência */
+.projeto__numero {
+  font-size: clamp(3.5rem, 10vw, 8.5rem);
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+}
+
+.projeto__titulo {
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  margin-bottom: 1rem;
+}
+
+/* O respiro vertical aqui não é enfeite: é o que faz o sticky da coluna
+   esquerda ter onde grudar. Sem ele a coluna de mídia fica mais baixa
+   que a tela, não sobra rolagem interna, e o efeito simplesmente não
+   acontece. Se um dia você empilhar 4 ou 5 prints, pode reduzir. */
+.projeto__midia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--respiro);
+  padding-block: var(--respiro);
+}
+
+.projeto__midia figure {
+  margin: 0;
+}
+
+/* Todos os prints ocupam exatamente a mesma caixa, independente de como
+   o arquivo foi exportado. Os prints variam entre 1920 e 1905 de largura
+   por causa do recorte da barra de rolagem; sem fixar a proporção aqui,
+   essa diferença viraria alturas ligeiramente diferentes na coluna.
+   `object-fit: cover` recorta o excedente, nunca deforma. */
+.projeto__midia img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* Print clicável: abre o arquivo em tamanho real numa aba nova.
+   O cursor de lupa é o que avisa que dá pra clicar — sem ele o link
+   fica invisível pra quem usa mouse. */
+.ampliar {
+  display: block;
+  cursor: zoom-in;
+  transition: opacity 0.15s ease;
+}
+
+.ampliar:hover {
+  opacity: 0.88;
+}
+
+
+/* Faixa de aplicações — a segunda prancha de cada projeto na
+   referência: grid de peças menores, cada uma com sua legenda
+   minúscula em cinza. */
+
+
+/* ---------------------------------------------------------
+   9b. AMPLIAÇÃO DE PRINT (lightbox)
+
+   Usa o <dialog> nativo. Quando aberto com showModal(), o
+   navegador já desenha o ::backdrop, prende o foco dentro e
+   fecha no Esc — nada disso precisa ser reimplementado.
+   --------------------------------------------------------- */
+.ampliacao {
+  /* Ocupa a janela inteira pra que o clique fora da figura caia no
+     próprio <dialog> — é assim que "clicar no fundo fecha" funciona
+     sem elemento extra. */
+  width: 100vw;
+  max-width: 100vw;
+  height: 100svh;
+  max-height: 100svh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+.ampliacao[open] {
+  display: grid;
+  place-items: center;
+}
+
+.ampliacao::backdrop {
+  background: rgba(10, 10, 10, 0.88);
+  backdrop-filter: blur(3px);
+}
+
+.ampliacao__figura {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 92vw;
+  max-height: 88svh;
+}
+
+.ampliacao__img {
+  max-width: 92vw;
+  /* desconta a altura do rodapé de legenda pra imagem nunca vazar */
+  max-height: calc(88svh - 3rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.5);
+}
+
+.ampliacao__rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  color: #FFFFFF;
+  font-size: 0.8125rem;
+}
+
+.ampliacao__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+/* Mais apagado que a legenda: é ressalva, não informação principal.
+   Fica aqui e não na página porque é na ampliação que os números do
+   print ficam legíveis. */
+.ampliacao__aviso {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.75rem;
+}
+
+.ampliacao__contador {
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Controles ------------------------------------------------ */
+.ampliacao button {
+  position: fixed;
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.ampliacao button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ampliacao button:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 3px;
+}
+
+.ampliacao__fechar {
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.5rem;
+}
+
+.ampliacao__anterior,
+.ampliacao__proxima {
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.75rem;
+  padding-bottom: 0.2em;   /* centra o chevron opticamente */
+}
+
+.ampliacao__anterior { left: 1.25rem; }
+.ampliacao__proxima  { right: 1.25rem; }
+
+/* Trava a rolagem do fundo enquanto a ampliação está aberta.
+   `scrollbar-gutter: stable` no html evita o pulo de layout que
+   aconteceria ao sumir a barra de rolagem. */
+.sem-rolagem {
+  overflow: hidden;
+}
+
+/* Entrada suave. `allow-discrete` + @starting-style são o que permite
+   animar um elemento que sai de display:none — sem eles o dialog
+   apareceria seco. Onde o navegador não suporta, ele simplesmente
+   aparece, sem quebrar nada. */
+@media (prefers-reduced-motion: no-preference) {
+  .ampliacao,
+  .ampliacao::backdrop {
+    transition: opacity 0.25s ease, transform 0.25s ease,
+                overlay 0.25s allow-discrete, display 0.25s allow-discrete;
+  }
+
+  .ampliacao {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+
+  .ampliacao[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ampliacao::backdrop { opacity: 0; }
+  .ampliacao[open]::backdrop { opacity: 1; }
+
+  @starting-style {
+    .ampliacao[open] { opacity: 0; transform: scale(0.985); }
+    .ampliacao[open]::backdrop { opacity: 0; }
+  }
+}
+
+@media (max-width: 560px) {
+  .ampliacao__anterior,
+  .ampliacao__proxima {
+    top: auto;
+    bottom: 1.25rem;
+    transform: none;
+  }
+}
+
+/* No celular, encolher um print de 1905px pra caber na largura da tela
+   deixa a interface ilegível — vira um borrão de 345px. Aqui a imagem
+   passa a ser dimensionada pela ALTURA e a figura ganha rolagem
+   horizontal: em vez de ver tudo e não ler nada, a pessoa arrasta o
+   print e lê de verdade. */
+@media (max-width: 700px) {
+  .ampliacao__figura {
+    max-width: 100vw;
+    overflow: auto;
+    overscroll-behavior: contain;   /* não "vaza" a rolagem pra página */
+  }
+
+  .ampliacao__img {
+    max-width: none;
+    max-height: none;
+    width: auto;
+    height: 66svh;
+    /* Obrigatório: a figura é um flex em coluna e, por padrão, estica os
+       filhos na largura. Sem isso a imagem é forçada à largura da tela e
+       renderiza esmagada, ignorando o `width: auto`. */
+    align-self: flex-start;
+  }
+
+  /* A legenda acompanha a largura da tela, não a da imagem rolada. */
+  .ampliacao__rodape {
+    position: sticky;
+    left: 0;
+    width: calc(100vw - 2rem);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   10. RODAPÉ / FECHO
+   A última prancha da referência: retrato, nome, contato.
+   --------------------------------------------------------- */
+.fecho {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr);
+  gap: var(--margem);
+  align-items: stretch;
+  align-content: center;
+  min-height: 100svh;
+  padding: var(--respiro) var(--margem);
+  border-top: 1px solid var(--linha);
+}
+
+
+/* A marca sobe pro topo e o contato desce pro pé: o espaço vazio no
+   meio é intencional, é o mesmo recurso da última prancha da
+   referência. */
+.fecho__dir {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--respiro);
+}
+
+.fecho__marca {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  text-align: right;
+}
+
+/* Escrita no fecho ---------------------------------------- */
+
+/* O rótulo respira menos aqui: a frase de contexto logo abaixo pertence
+   a ele, e o espaçamento padrão separaria os dois. */
+.fecho__escrita .rotulo {
+  margin-bottom: 0.9rem;
+}
+
+.fecho__intro {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--cinza);
+  max-width: 40ch;
+  margin-bottom: 1.6rem;
+}
+
+.fecho__posts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-bottom: 1.35rem;
+}
+
+.fecho__posts li {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.fecho__data {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--cinza);
+}
+
+.fecho__post {
+  font-weight: 700;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.fecho__post:hover {
+  opacity: 0.55;
+}
+
+.fecho__todas {
+  font-size: 0.8125rem;
+  color: var(--cinza);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.fecho__todas:hover {
+  color: var(--preto);
+}
+
+.rodape {
+  margin-top: auto;              /* empurra o rodapé pro fim da janela */
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 2rem var(--margem) 3rem;
+  font-size: 0.75rem;
+  color: var(--cinza);
+  border-top: 1px solid var(--linha);
+}
+
+
+/* ---------------------------------------------------------
+   11. ESCRITA (lista de publicações)
+   --------------------------------------------------------- */
+.pagina-cabecalho {
+  padding: var(--respiro) var(--margem) calc(var(--respiro) / 2);
+}
+
+.pagina-titulo {
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+
+.pagina-intro {
+  max-width: 46ch;
+  margin-top: 1.75rem;
+  color: var(--cinza);
+}
+
+.publicacoes {
+  padding: 0 var(--margem) var(--respiro);
+}
+
+.publicacoes__item {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--linha);
+}
+
+.publicacoes__item:last-child {
+  border-bottom: 1px solid var(--linha);
+}
+
+.publicacoes__data {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--cinza);
+}
+
+.publicacoes__titulo {
+  font-weight: 700;
+  font-size: clamp(1.05rem, 2vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.publicacoes__titulo:hover {
+  opacity: 0.55;
+}
+
+
+/* ---------------------------------------------------------
+   12. POST
+   Coluna única, alinhada à esquerda como o resto do site.
+
+   Centralizar deixava o texto boiando no meio de uma tela larga,
+   brigando com a linguagem do resto das páginas — que é toda
+   ancorada na margem esquerda. E o corpo aqui é maior que o do
+   site (17px contra 15px): texto de leitura longa pede tamanho
+   maior que legenda de projeto.
+   --------------------------------------------------------- */
+/* Duas colunas, igual às seções de projeto: título e data ficam parados
+   à esquerda enquanto o texto rola à direita.
+
+   Uma coluna só deixava mais de mil pixels de branco morto na direita
+   em tela larga — e branco morto de um lado só não lê como margem,
+   lê como erro. A referência não tem nenhuma página de texto corrido;
+   a única página só-texto dela (o "sobre") usa as duas colunas. */
+.post {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: var(--margem);
+  padding: var(--respiro) var(--margem);
+}
+
+.post__cabecalho {
+  position: sticky;
+  top: clamp(1.5rem, 5vh, 3rem);
+}
+
+/* A medida de leitura vive aqui, na coluna do texto — não na página
+   inteira. `box-sizing: border-box` vale pro site todo, então declarar
+   max-width num elemento que também carrega o padding da página faz as
+   duas coisas disputarem o mesmo espaço. */
+/* 58ch, não 68: a unidade `ch` mede a largura do algarismo zero, que na
+   Switzer é bem mais largo que a letra média. 68ch entregava 88
+   caracteres por linha na prática; 58ch entrega ~75, dentro da faixa
+   confortável de leitura. Medido com canvas.measureText, não estimado. */
+.post__corpo {
+  max-width: 58ch;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.post__titulo {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  margin-bottom: 0.75rem;
+}
+
+.post__data {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--cinza);
+  display: block;
+}
+
+.post__corpo p {
+  margin-bottom: 1.3em;
+}
+
+.post__corpo h2 {
+  font-weight: 900;
+  font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: 2.75em;
+  margin-bottom: 0.8em;
+}
+
+.post__corpo em,
+.post__corpo i {
+  font-style: normal;
+  font-weight: 700;   /* a ênfase da referência é peso, não itálico */
+}
+
+.voltar {
+  display: inline-block;
+  padding: var(--margem) var(--margem) 0;
+  font-size: 0.8125rem;
+  color: var(--cinza);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.voltar:hover {
+  color: var(--preto);
+}
+
+
+/* ---------------------------------------------------------
+   13. RESPONSIVO
+   Abaixo de 860px tudo vira uma coluna só e o sticky é desligado
+   — numa tela estreita não há "ao lado", e uma coluna grudada
+   comeria a tela inteira.
+   --------------------------------------------------------- */
+@media (max-width: 860px) {
+  /* Respiro menor: em tela alta e estreita, o valor de desktop vira
+     rolagem por cima de nada. */
+  :root {
+    --respiro: clamp(3rem, 7vh, 5rem);
+  }
+
+  .sobre,
+  .projeto,
+  .fecho {
+    grid-template-columns: 1fr;
+  }
+
+  .projeto__texto {
+    position: static;
+    min-height: 0;
+    gap: 2.5rem;
+  }
+
+  /* Aqui o padding vertical era puro desperdício: ele só existe pra dar
+     curso ao sticky da coluna de texto, e no celular o sticky está
+     desligado. Sem isso eram 224px de branco entre o último print e a
+     grade de aplicações. */
+  .projeto__midia {
+    gap: 2rem;
+    padding-block: 0;
+  }
+
+  /* A imagem vai de ponta a ponta, mas o texto não pode encostar na
+     borda da tela: a legenda recupera a margem da página. */
+  .projeto__midia figcaption {
+    padding-inline: var(--margem);
+  }
+
+  .sobre__bio {
+    grid-template-columns: 1fr;
+  }
+
+  /* Empilhados, não há texto ao lado pra acompanhar: a proporção volta
+     a mandar na altura. */
+  .sobre__retrato,
+  .fecho__retrato {
+    max-width: 260px;
+    aspect-ratio: 3 / 4;
+    height: auto;
+  }
+
+  .sobre__manifesto--fim {
+    text-align: left;
+    justify-self: start;
+  }
+
+  .aplicacoes {
+    grid-template-columns: 1fr;
+  }
+
+  .fecho__dir {
+    gap: 2.5rem;
+  }
+
+  .fecho__marca {
+    text-align: left;
+  }
+
+  .publicacoes__item {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  /* Numa tela estreita não existe "ao lado": o cabeçalho volta a ser
+     um bloco normal em cima do texto. */
+  .post {
+    grid-template-columns: 1fr;
+    gap: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  .post__cabecalho {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .linha-tempo__item {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  /* Lado a lado, o nome quebra em duas linhas e encosta nos links.
+     Empilhado, cada um tem a sua linha. */
+  .nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .nav__links {
+    gap: 1.15rem;
+  }
+
+  /* A nav empilhada é mais alta que a de desktop, então a capa precisa
+     descontar mais para continuar fechando em exatamente uma tela. */
+  .capa {
+    min-height: calc(100svh - 7rem);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   14. MOVIMENTO
+   Uma entrada discreta nos prints, feita só com CSS
+   (`animation-timeline: view()` — sem uma linha de JavaScript).
+   Onde o navegador não suporta, simplesmente não acontece nada
+   e o site continua perfeito: a animação é enfeite, nunca
+   requisito pra enxergar o conteúdo.
+   --------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .projeto__midia figure {
+      animation: surgir linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(1.25rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Quem pediu menos movimento no sistema operacional não recebe
+   nem o scroll suave. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
